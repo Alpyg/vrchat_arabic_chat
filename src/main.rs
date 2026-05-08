@@ -31,6 +31,8 @@ fn App() -> Element {
     let mut processed_text = use_signal(String::new);
     let mut status_msg = use_signal(String::new);
     let mut is_error = use_signal(|| false);
+    let mut show_settings = use_signal(|| false);
+    let mut make_sound = use_signal(|| true);
 
     let on_input = move |evt: Event<FormData>| {
         let val = evt.value().clone();
@@ -44,14 +46,14 @@ fn App() -> Element {
         status_msg.set(String::new());
     };
 
-    let on_send = move |_| {
+    let mut on_send = move || {
         let text = processed_text.read().clone();
         if text.trim().is_empty() {
             status_msg.set("⚠ Nothing to send.".to_string());
             is_error.set(true);
             return;
         }
-        match send_osc(&text, VRCHAT_OSC_IP, VRCHAT_OSC_PORT) {
+        match send_osc(&text, VRCHAT_OSC_IP, VRCHAT_OSC_PORT, *make_sound.read()) {
             Ok(()) => {
                 is_error.set(false);
             }
@@ -70,7 +72,7 @@ fn App() -> Element {
 
     rsx! {
         style { {include_str!("../assets/tailwind.css")} }
-        document::Link { rel: "stylesheet", href: asset!("/assets/tailwind.css") }
+        // document::Link { rel: "stylesheet", href: asset!("/assets/tailwind.css") }
 
         div {
             class: "w-screen h-screen bg-[#1a1a2e] text-slate-200 flex flex-col p-2 items-center justify-center",
@@ -81,6 +83,11 @@ fn App() -> Element {
                 placeholder: "Type here…",
                 value: "{input_text}",
                 oninput: on_input,
+                onkeydown: move |evt| {
+                    if evt.key() == Key::Enter {
+                        on_send();
+                    }
+                },
             }
 
             div {
@@ -88,13 +95,36 @@ fn App() -> Element {
                 button {
                     class: "flex-1 min-w-32 text-white rounded-xl py-2 px-4 text-base font-semibold cursor-pointer tracking-wide transition-opacity hover:opacity-90 active:opacity-75",
                     style: "background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none;",
-                    onclick: on_send,
+                    onclick: move |_| on_send(),
                     "Send to VRChat ▶"
                 }
                 button {
                     class: "bg-[#2d2d4e] border border-[#4a4a6a] text-[#8888aa] rounded-xl py-2 px-4 text-sm cursor-pointer hover:text-slate-200 hover:border-slate-400 transition-colors",
                     onclick: on_clear,
                     "Clear"
+                }
+                button {
+                    class: "bg-[#2d2d4e] border border-[#4a4a6a] text-[#8888aa] rounded-xl py-2 px-4 text-sm cursor-pointer hover:text-slate-200 hover:border-slate-400 transition-colors",
+                    onclick: move |_| show_settings.toggle(),
+                    "S"
+                }
+            }
+
+            if *show_settings.read() {
+                div {
+                    class: "w-full flex justify-start items-center",
+                    div {
+                        class: "flex justify-start items-center gap-2 pt-2",
+                        input {
+                            r#type: "checkbox",
+                            checked : *make_sound.read(),
+                        }
+                        button {
+                            class: "text-sm cursor-pointer hover:text-slate-200 hover:border-slate-400 transition-colors",
+                            onclick: move |_| { make_sound.toggle(); },
+                            "Make sound"
+                        }
+                    }
                 }
             }
 
