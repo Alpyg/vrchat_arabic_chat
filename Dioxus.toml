@@ -1,0 +1,11 @@
+[application]
+
+[web.app]
+title = "vrc_arabic_chat"
+
+[web.assets]
+style = []
+script = []
+
+[web.resource.dev]
+script = []

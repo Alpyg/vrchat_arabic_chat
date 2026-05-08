@@ -1,0 +1,16 @@
+[package]
+name = "vrc_arabic_chat"
+version = "0.1.0"
+authors = ["Alpyg <alpyg@pm.me>"]
+edition = "2024"
+
+
+[dependencies]
+arabic_reshaper = "0.4.2"
+dioxus = { version = "0.7.9", features = [] }
+rosc = "0.11.4"
+unicode-bidi = "0.3.18"
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop"]
